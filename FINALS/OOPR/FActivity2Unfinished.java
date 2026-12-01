@@ -239,16 +239,12 @@ private static class StudentDemo {
 public static void main(String[] args){
         System.out.printf("Animal Sound Simulator%n%n");
         AnimalDemo.run();
-
         System.out.printf("%n%nArea Calculator%n%n");
         ShapeDemo.run();
-
         System.out.printf("%n%nEmployee Pay Calculator%n%n");
         EmployeeDemo.run();
-
         System.out.printf("%n%nDelivery Fee Calculator%n%n");
         DeliveryDemo.run();
-
         System.out.printf("%n%nStudent Grade Calculator%n%n");
         StudentDemo.run();
     }
