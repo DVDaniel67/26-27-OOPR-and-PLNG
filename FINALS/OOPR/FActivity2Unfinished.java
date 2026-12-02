@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 public class FActivity2Unfinished {
 //PROGRAM 1 ANIMAL SOUND SIMULATOR
 private static class AnimalDemo {
@@ -25,7 +26,7 @@ private static class AnimalDemo {
         Animal cat = new Cat("Luna");
 
         System.out.printf("%s: %s%n", dog.getName(), dog.makeSound());
-        System.out.printf("%s: %s%n", cat.getName(), cat.makeSound());
+        System.out.printf("%s: %s", cat.getName(), cat.makeSound());
     }
 }
 //PROGRAM 2 AREA CALCULATOR
@@ -68,7 +69,7 @@ private static class ShapeDemo {
         Shape circle = new Circle(3);
 
         System.out.printf("%s: %.2f%n", rectangle.getName(), rectangle.calculateArea());
-        System.out.printf("%s: %.2f%n", circle.getName(), circle.calculateArea());
+        System.out.printf("%s: %.2f", circle.getName(), circle.calculateArea());
     }
 }
 //PROGRAM 3 EMPLOYEE PAY CALCULATOR
@@ -231,21 +232,220 @@ private static class StudentDemo {
             s1.getStudentID(), s1.getName(),s1.calculateGrade(),
             lecdetails.getQuizScore(),lecdetails.getExamScore());
 
-        System.out.printf("%s | %s | %.2f (activity %.0f, practical %.0f)%n",
+        System.out.printf("%s | %s | %.2f (activity %.0f, practical %.0f)",
             s2.getStudentID(), s2.getName(),s2.calculateGrade(),
             labdetails.getActivityScore(),labdetails.getPracticalScore());
+    }
+}
+//PROGRAM 6 VEHICLE RENTAL BILLING SYSTEM
+public class RentalDemo {
+    private static abstract class RentalVehicle{
+        private String plateNumber;
+        private double rentalDays;
+
+        public RentalVehicle(String plateNumber, double rentalDays){
+            if(rentalDays<1){throw new IllegalArgumentException("Rental period must be at least 1 day!");}
+            this.plateNumber = plateNumber;
+            this.rentalDays = rentalDays;
+        }
+        @SuppressWarnings("unused")
+        public String getPlateNumber(){return plateNumber;}
+        public double getRentalDays(){return rentalDays;}
+        public abstract double calculateRentalCost();
+    }
+
+    private static class Car extends RentalVehicle{
+        private double dailyCharge = 1500;
+
+        public Car(String plateNumber, double rentalDays){
+            super(plateNumber, rentalDays);
+        }
+
+        @Override 
+        public double calculateRentalCost(){return dailyCharge*getRentalDays();}
+    }
+
+    private static class Motorcycle extends RentalVehicle{
+        private double dailyCharge = 600;
+
+        public Motorcycle(String plateNumber, double rentalDays){
+            super(plateNumber, rentalDays);
+        }
+
+        @Override 
+        public double calculateRentalCost(){
+            double total = dailyCharge*getRentalDays();
+            if(getRentalDays()>=3){total*=0.9;}
+            return total;
+        }
+    }
+
+    private static class Van extends RentalVehicle{
+        private double dailyCharge = 2000;
+        private double cleaningFee = 500;
+
+        public Van(String plateNumber, double rentalDays){
+            super(plateNumber, rentalDays);
+        }
+
+        @Override 
+        public double calculateRentalCost(){return dailyCharge*getRentalDays()+cleaningFee;}
+    }
+
+    public static void run(){
+        double total = 0;
+        RentalVehicle car = new Car("car123", 3);
+        RentalVehicle motor = new Motorcycle("mot040", 3);
+        RentalVehicle van = new Van("van321", 3);
+        RentalVehicle[] rent = {car,motor,van};
+        System.out.printf("Three days each: ");
+        for(int i = 0;i<3;i++){
+            System.out.printf("%s PHP %.2f",rent[i].getClass().getSimpleName(), rent[i].calculateRentalCost());
+            if(i<2){System.out.printf(" | ");}
+            total+=rent[i].calculateRentalCost();
+        }
+        System.out.printf("%nCombined Total: PHP %.2f", total);
+    }
+}
+//PROGRAM 7 BANK ACCOUNT WITHDRAWAL SIMULATOR
+public class BankDemo {
+    private static abstract class BankAccount{
+        @SuppressWarnings("unused")
+        private String accountNumber;
+        protected double balance;
+
+        public BankAccount(String accountNumber, double balance){
+            if(balance<0){throw new IllegalArgumentException("Balance cannot be below 0!");}
+            this.accountNumber = accountNumber;
+            this.balance = balance;
+        }
+        public double getBalance(){return balance;}
+        protected abstract boolean withdraw(double amount);
+    }
+
+    private static class SavingsAccount extends BankAccount{
+        public SavingsAccount(String accountNumber, double balance){
+            super(accountNumber, balance);
+        }
+
+        @Override 
+        public boolean withdraw(double amount){if(getBalance() - amount >= 500){
+            balance -= amount;
+            return true;
+        }else return false;}
+    }
+
+    private static class CheckingAccount extends BankAccount{
+        public CheckingAccount(String accountNumber, double balance){
+            super(accountNumber, balance);
+        }
+
+        @Override 
+        public boolean withdraw(double amount){if(getBalance() - amount - 20 >= 0){
+            balance -= amount+20;
+            return true;
+        }else return false;}
+    }
+
+    public static void run(){
+        BankAccount savings = new SavingsAccount("Save123", 1000);
+        BankAccount checking = new CheckingAccount("check321", 1000);
+        savings.withdraw(400);
+        System.out.printf("Savings: PHP %.2f after the first attempt | ", savings.getBalance());
+        savings.withdraw(200);
+        System.out.printf("PHP %.2f after the second (rejected)%n", savings.getBalance());
+        checking.withdraw(400);
+        System.out.printf("Checking: PHP %.2f after the first attempt | ", checking.getBalance());
+        checking.withdraw(200);
+        System.out.printf("PHP %.2f after the second", checking.getBalance());
+    }
+}
+//PROGRAM 8 LIBRARY LATE FEE SYSTEM
+public class LibraryDemo {
+    private static abstract class LibraryItem{
+        @SuppressWarnings("unused")
+        private String itemID;
+        @SuppressWarnings("unused")
+        private String title;
+        private double daysOverdue;
+
+        public LibraryItem(String itemID, String title, double daysOverdue){
+            this.itemID = itemID;
+            this.title = title;
+            setDaysOverdue(daysOverdue);
+        }
+        public double getDaysOverdue(){return daysOverdue;}
+        public void setDaysOverdue(double daysOverdue){
+            if(daysOverdue<0){throw new IllegalArgumentException("Days Overdue cannot be negative!");}
+            else this.daysOverdue = daysOverdue;}
+        public abstract double calculateLateFee();
+    }
+
+    private static class Book extends LibraryItem{
+        private double dailyCharge = 5;
+        public Book(String itemID, String title, double daysOverdue){
+            super(itemID, title, daysOverdue);
+        }
+
+        @Override 
+        public double calculateLateFee(){return dailyCharge * getDaysOverdue();}
+    }
+
+    private static class Magazine extends LibraryItem{
+        private double dailyCharge = 3;
+        public Magazine(String itemID, String title, double daysOverdue){
+            super(itemID, title, daysOverdue);
+        }
+
+        @Override 
+        public double calculateLateFee(){
+            if(dailyCharge*getDaysOverdue() >= 30){return 30;}
+            else return dailyCharge*getDaysOverdue();
+        }
+    }
+
+    private static class DVD extends LibraryItem{
+        private double dailyCharge = 10;
+        public DVD(String itemID, String title, double daysOverdue){
+            super(itemID, title, daysOverdue);
+        }
+
+        @Override 
+        public double calculateLateFee(){return dailyCharge * getDaysOverdue();}
+    }
+
+    public static void run(){
+        LibraryItem book = new Book("6767", "Lord Of the Mysteries", 4);
+        LibraryItem magazine = new Magazine("42069", "3 Ways to Survive the Apocalypse", 12);
+        LibraryItem dvd = new DVD("1", "Superbook", 0);
+        ArrayList<LibraryItem> Items = new ArrayList<>();
+        Items.add(book);Items.add(magazine);Items.add(dvd);
+        double total=0, overdueitems = 0;
+        for(int i = 0;i<3;i++){
+            System.out.printf("%s (%.0f days): PHP %.2f", Items.get(i).getClass().getSimpleName(), Items.get(i).daysOverdue, Items.get(i).calculateLateFee());
+            total+=Items.get(i).calculateLateFee();
+            if(Items.get(i).daysOverdue>0){overdueitems++;}
+            if(i<2){System.out.printf(" | ");}
+        }
+        System.out.printf("%nTotal: PHP %.2f across %.0f items", total, overdueitems);
     }
 }
 public static void main(String[] args){
         System.out.printf("Animal Sound Simulator%n%n");
         AnimalDemo.run();
-        System.out.printf("%n%nArea Calculator%n%n");
+        System.out.printf("%n__________________________________________________%nArea Calculator%n%n");
         ShapeDemo.run();
-        System.out.printf("%n%nEmployee Pay Calculator%n%n");
+        System.out.printf("%n__________________________________________________%nEmployee Pay Calculator%n%n");
         EmployeeDemo.run();
-        System.out.printf("%n%nDelivery Fee Calculator%n%n");
+        System.out.printf("%n__________________________________________________%nDelivery Fee Calculator%n%n");
         DeliveryDemo.run();
-        System.out.printf("%n%nStudent Grade Calculator%n%n");
+        System.out.printf("%n__________________________________________________%nStudent Grade Calculator%n%n");
         StudentDemo.run();
+        System.out.printf("%n__________________________________________________%nVehicle Rental Billing System%n%n");
+        RentalDemo.run();
+        System.out.printf("%n__________________________________________________%nBank Account Withdrawal Simulator%n%n");
+        BankDemo.run();
+        System.out.printf("%n__________________________________________________%nLibrary Late Fee System%n%n");
+        LibraryDemo.run();
     }
 }
